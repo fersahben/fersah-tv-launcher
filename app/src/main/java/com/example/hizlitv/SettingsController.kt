@@ -52,6 +52,7 @@ class SettingsController(
         fun onImportBackup()
         fun onOpenSetupWizard()
         fun onCheckUpdates()
+        fun onOpenAmbilight()
         fun onCycleCity()
         fun onLaunchPackage(pkg: String)
         fun onOpenSystemAction(primary: String, fallback: String)
@@ -532,6 +533,12 @@ class SettingsController(
                 1.0f
             }
             listOf(
+                SettingRow(
+                    title = "🌈 Philips Ambilight Kontrolü",
+                    desc = "Video takibi, ses takibi, sabit ortam renkleri ve aç/kapat",
+                    badge = "Aç",
+                    onClick = { callbacks.onOpenAmbilight() }
+                ),
                 SettingRow(
                     title = "Uyku zamanlayıcısı",
                     desc = "Belirlenen süre sonunda otomatik Ortam Modu / uyku başlat",

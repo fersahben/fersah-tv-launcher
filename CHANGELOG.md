@@ -4,6 +4,18 @@ Bu belge, **FeRSaH** Android TV Launcher için yapılan tüm sürümleri, hata d
 
 ---
 
+## v1.4 (24 Aralık 2026) — Philips Ambilight Kontrol Menüsü
+### Yeni Özellikler
+- **Doğrudan Philips Ambilight API Entegrasyonu (`AmbilightService.kt`, `overlay_ambilight.xml`):**
+  - TV içinden `http://127.0.0.1:1925/6/ambilight/...` JointSpace yerel API'sine anlık bağlantı (sıfır gecikme, şifresiz yerel kontrol).
+  - **Video Takibi:** `Doğal`, `Standart`, `Canlı`, `Oyun`
+  - **Ses Takibi:** `Parlaklık`, `Renkler`, `Parti`, `Ritim`
+  - **Sabit Ortam Rengi (Lounge):** `Mavi`, `Kızıl`, `Yeşil`, `Sıcak Beyaz`
+  - **Tek Tıkla Işıkları Kapat (OFF)** ve canlı durum göstergesi.
+  - **Kontrol Merkezi** alt kare kısayollarından (✨) veya **Ayarlar → Ekran ve Ses → Philips Ambilight Kontrolü** üzerinden 1 tıkla erişim.
+
+---
+
 ## v1.3 (24 Aralık 2026) — Ergonomik Kontrol Merkezi Yenilemesi
 ### Tasarım & Ergonomi Düzeltmeleri
 - **Kontrol Merkezi Sol Paneli Sıfır Kaydırma Düzenine Geçirildi:** Aşağı kaydırıldığında taşma ve kesilme oluşturan dikey `ScrollView` kaldırıldı.

@@ -787,11 +787,11 @@
                     android:layout_marginEnd="10dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_cc_square"
-                    android:contentDescription="Duvar Kağıdı"
+                    android:contentDescription="Ambilight"
                     android:focusable="true"
                     android:padding="16dp"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/ic_cloud" />
+                    android:src="@drawable/ic_sparkle" />
 
                 <ImageButton
                     android:id="@+id/ccQuickSettings"

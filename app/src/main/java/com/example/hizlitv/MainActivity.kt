@@ -156,6 +156,10 @@ class MainActivity : Activity() {
     private lateinit var btnSpeedClose: TextView
     private var speedCancelled = AtomicBoolean(false)
 
+    // Ambilight modal views
+    private lateinit var ambilightOverlay: View
+    private lateinit var tvAmbiStatus: TextView
+
     private lateinit var prefs: LauncherPrefs
     private lateinit var appCardsRepo: AppCardsRepository
     private lateinit var dockAdapter: DockAdapter
@@ -236,6 +240,7 @@ class MainActivity : Activity() {
         setupSetupWizard()
         setupAmbientOverlay()
         setupBoosterAndSpeedModals()
+        setupAmbilightModal()
 
         applyWallpaper(prefs.getWallpaperIndex())
         applyCardsVisibility()
@@ -355,6 +360,9 @@ class MainActivity : Activity() {
         tvSpeedQuality = speedTestOverlay.findViewById(R.id.tvSpeedQuality)
         btnSpeedRetry = speedTestOverlay.findViewById(R.id.btnSpeedRetry)
         btnSpeedClose = speedTestOverlay.findViewById(R.id.btnSpeedClose)
+
+        ambilightOverlay = findViewById(R.id.ambilightOverlay)
+        tvAmbiStatus = ambilightOverlay.findViewById(R.id.tvAmbiStatus)
     }
 
     private fun setupTopBar() {
@@ -560,9 +568,7 @@ class MainActivity : Activity() {
             launchLiveTv()
         }
         controlCenterOverlay.findViewById<View>(R.id.ccQuickWallpaper).setOnClickListener {
-            val next = prefs.cycleWallpaper()
-            applyWallpaper(next)
-            updateControlCenterLabels()
+            openAmbilightModal()
         }
         controlCenterOverlay.findViewById<View>(R.id.ccQuickSettings).setOnClickListener {
             closeControlCenter()
@@ -650,6 +656,7 @@ class MainActivity : Activity() {
                 }
                 override fun onOpenSetupWizard() = openSetupWizard()
                 override fun onCheckUpdates() = checkForUpdates(manual = true)
+                override fun onOpenAmbilight() = openAmbilightModal()
                 override fun onCycleCity() {
                     prefs.cycleCity()
                     updateControlCenterLabels()
@@ -1298,10 +1305,97 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun setupAmbilightModal() {
+        val bindings = listOf(
+            R.id.btnAmbiVidNatural to ("FOLLOW_VIDEO" to "NATURAL"),
+            R.id.btnAmbiVidStandard to ("FOLLOW_VIDEO" to "STANDARD"),
+            R.id.btnAmbiVidVivid to ("FOLLOW_VIDEO" to "VIVID"),
+            R.id.btnAmbiVidGame to ("FOLLOW_VIDEO" to "GAME"),
+            R.id.btnAmbiAudBright to ("FOLLOW_AUDIO" to "ENERGY_ADAPTIVE_BRIGHTNESS"),
+            R.id.btnAmbiAudColor to ("FOLLOW_AUDIO" to "ENERGY_ADAPTIVE_COLORS"),
+            R.id.btnAmbiAudParty to ("FOLLOW_AUDIO" to "PARTY"),
+            R.id.btnAmbiAudVu to ("FOLLOW_AUDIO" to "VU_METER"),
+            R.id.btnAmbiColBlue to ("FOLLOW_COLOR" to "DEEP_WATER"),
+            R.id.btnAmbiColRed to ("FOLLOW_COLOR" to "HOT_LAVA"),
+            R.id.btnAmbiColGreen to ("FOLLOW_COLOR" to "FRESH_NATURE"),
+            R.id.btnAmbiColWarm to ("FOLLOW_COLOR" to "ISF")
+        )
+        for ((id, cfg) in bindings) {
+            ambilightOverlay.findViewById<View>(id).setOnClickListener {
+                applyAmbilightMode(cfg.first, cfg.second)
+            }
+        }
+        ambilightOverlay.findViewById<View>(R.id.btnAmbiOff).setOnClickListener {
+            applyAmbilightMode("OFF", null)
+        }
+        ambilightOverlay.findViewById<View>(R.id.btnAmbiClose).setOnClickListener {
+            closeAmbilightModal()
+        }
+    }
+
+    private fun openAmbilightModal() {
+        tvAmbiStatus.text = "Durum okunuyor..."
+        ambilightOverlay.visibility = View.VISIBLE
+        ambilightOverlay.alpha = 0f
+        ambilightOverlay.animate().alpha(1f).setDuration(140).start()
+        ambilightOverlay.findViewById<View>(R.id.btnAmbiVidNatural).requestFocus()
+        refreshAmbilightStatus()
+    }
+
+    private fun closeAmbilightModal() {
+        ambilightOverlay.visibility = View.GONE
+        when {
+            settingsController.isVisible() -> settingsController.refreshIfVisible()
+            controlCenterOverlay.visibility == View.VISIBLE -> {
+                controlCenterOverlay.findViewById<View>(R.id.ccQuickWallpaper).requestFocus()
+            }
+            else -> rvDock.requestFocus()
+        }
+    }
+
+    private fun refreshAmbilightStatus() {
+        executor.execute {
+            val st = AmbilightService.fetchStatus()
+            mainHandler.post {
+                if (ambilightOverlay.visibility != View.VISIBLE) return@post
+                tvAmbiStatus.text = st.displayLabel()
+                tvAmbiStatus.setTextColor(
+                    when {
+                        !st.available -> Color.parseColor("#F59E0B")
+                        st.powerOn -> Color.parseColor("#34D399")
+                        else -> Color.parseColor("#94A3B8")
+                    }
+                )
+            }
+        }
+    }
+
+    private fun applyAmbilightMode(style: String, setting: String?) {
+        executor.execute {
+            val ok = if (style == "OFF") {
+                AmbilightService.setPower(false)
+            } else {
+                AmbilightService.setStyle(style, setting)
+            }
+            val st = AmbilightService.fetchStatus()
+            mainHandler.post {
+                if (ok) {
+                    tvAmbiStatus.text = st.displayLabel()
+                    tvAmbiStatus.setTextColor(
+                        if (st.powerOn) Color.parseColor("#34D399") else Color.parseColor("#94A3B8")
+                    )
+                } else {
+                    Toast.makeText(this, "Ambilight komutu gönderilemedi", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         when {
             setupWizardController.isVisible() -> setupWizardController.handleBack()
+            ambilightOverlay.visibility == View.VISIBLE -> closeAmbilightModal()
             speedTestOverlay.visibility == View.VISIBLE -> closeSpeedTest()
             boosterOverlay.visibility == View.VISIBLE -> closeSystemBooster()
             ambientOverlay.visibility == View.VISIBLE -> closeAmbientMode()

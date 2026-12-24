@@ -525,7 +525,13 @@
         layout="@layout/overlay_speedtest"
         android:visibility="gone" />
 
-    <!-- Layer 7: First-Run Setup Wizard Overlay -->
+    <!-- Layer 7: Philips Ambilight Control Modal -->
+    <include
+        android:id="@+id/ambilightOverlay"
+        layout="@layout/overlay_ambilight"
+        android:visibility="gone" />
+
+    <!-- Layer 8: First-Run Setup Wizard Overlay -->
     <include
         android:id="@+id/setupWizardOverlay"
         layout="@layout/overlay_setup_wizard"
