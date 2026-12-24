@@ -1,0 +1,9 @@
+[versions]
+androidGradlePlugin = "9.0.1"
+recyclerview = "1.3.2"
+
+[libraries]
+androidx-recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "recyclerview" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "androidGradlePlugin" }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FeRSaH</string>
+    <string name="section_favorites">Favoriler</string>
+    <string name="section_apps">Uygulamalar</string>
+    <string name="btn_live_tv">Canlı TV</string>
+    <string name="btn_settings">Ayarlar</string>
+    <string name="btn_hidden">Gizliler</string>
+    <string name="hint_controls">OK: Aç   •   OK Uzun Bas / Menü: Favori, Sırala, Uygulama Bilgisi, Gizle</string>
+    <string name="home_service_desc">Home tuşuna kısa basınca FeRSaH ana ekranını, uzun basınca Kontrol Merkezini açar. Ekran içeriğini okumaz.</string>
+</resources>

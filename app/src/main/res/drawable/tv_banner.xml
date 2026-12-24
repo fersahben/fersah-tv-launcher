@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+
+    <!-- Deep Midnight Ocean Banner Background -->
+    <path android:pathData="M0,0h320v180h-320z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="320"
+                android:endY="180"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear">
+                <item android:color="#091124" android:offset="0.0" />
+                <item android:color="#102448" android:offset="0.55" />
+                <item android:color="#070E1C" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Ambient Glow -->
+    <path android:pathData="M160,90m-110,0a110,110 0,1 1,220 0a110,110 0,1 1,-220 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="120"
+                android:centerY="90"
+                android:gradientRadius="110"
+                android:type="radial">
+                <item android:color="#3338BDF8" android:offset="0.0" />
+                <item android:color="#0038BDF8" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Frosted Squircle Emblem Frame -->
+    <path
+        android:fillColor="#22FFFFFF"
+        android:pathData="M72,44 L132,44 C143,44 152,53 152,64 L152,116 C152,127 143,136 132,136 L72,136 C61,136 52,127 52,116 L52,64 C52,53 61,44 72,44 Z"
+        android:strokeWidth="1.5"
+        android:strokeColor="#6638BDF8" />
+
+    <!-- Emblem 'F' Monogram -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M78,60 L126,60 C128,60 129,61.5 128,63 L123,71 C122,72.5 120.5,73 119,73 L93,73 L93,117 C93,119 91.5,120.5 89.5,120.5 L80.5,120.5 C78.5,120.5 77,119 77,117 L77,63 C77,61.5 78,60 78,60 Z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M96,83 L120,83 C122,83 123,85 122,87 L116,95 C115,96.5 113.5,97 112,97 L96,97 Z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M111,105 L126,112.5 L111,120 Z" />
+
+    <!-- Sleek Horizontal Accent Lines + Speed Chevron on Right -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M174,72 L256,72 C259,72 261,74 261,77 C261,80 259,82 256,82 L174,82 C171,82 169,80 169,77 C169,74 171,72 174,72 Z" />
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M174,94 L232,94 C235,94 237,96 237,99 C237,102 235,104 232,104 L174,104 C171,104 169,102 169,99 C169,96 171,94 174,94 Z" />
+    <path
+        android:fillColor="#64748B"
+        android:pathData="M174,114 L212,114 C214,114 216,115.5 216,117.5 C216,119.5 214,121 212,121 L174,121 C172,121 170,119.5 170,117.5 C170,115.5 172,114 174,114 Z" />
+</vector>

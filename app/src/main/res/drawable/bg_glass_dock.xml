@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Outer luminous glass rim -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#78FFFFFF"
+                android:centerColor="#28FFFFFF"
+                android:endColor="#45FFFFFF"
+                android:type="linear" />
+            <corners android:radius="26dp" />
+        </shape>
+    </item>
+
+    <!-- Inner frosted surface tint + top specular reflection -->
+    <item
+        android:left="1.2dp"
+        android:top="1.2dp"
+        android:right="1.2dp"
+        android:bottom="1.2dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#42FFFFFF"
+                android:centerColor="#1C182436"
+                android:centerY="0.28"
+                android:endColor="#4D0A101A"
+                android:type="linear" />
+            <corners android:radius="25dp" />
+        </shape>
+    </item>
+
+    <!-- Subtle inner top edge highlight -->
+    <item
+        android:left="2dp"
+        android:top="1.5dp"
+        android:right="2dp"
+        android:bottom="130dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#30FFFFFF"
+                android:endColor="#00FFFFFF"
+                android:type="linear" />
+            <corners
+                android:topLeftRadius="24dp"
+                android:topRightRadius="24dp" />
+        </shape>
+    </item>
+</layer-list>
