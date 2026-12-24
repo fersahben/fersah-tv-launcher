@@ -78,6 +78,15 @@ class SettingsController(
         val onClick: (() -> Unit)? = null
     )
 
+    private data class DetailRowHolder(
+        val root: View,
+        val tvTitle: TextView,
+        val tvDesc: TextView,
+        val tvBadge: TextView,
+        val tvChevron: TextView,
+        var onClick: (() -> Unit)?
+    )
+
     private val tvTopClock: TextView = root.findViewById(R.id.tvSetTopClock)
     private val tvTopDate: TextView = root.findViewById(R.id.tvSetTopDate)
     private val tvTopWeather: TextView = root.findViewById(R.id.tvSetTopWeather)
@@ -94,7 +103,9 @@ class SettingsController(
     private val trLocale = Locale.forLanguageTag("tr-TR")
     private var selectedCategory: Category = Category.HOME
     private val navViews = LinkedHashMap<Category, View>()
-    private val detailRowViews = mutableListOf<View>()
+    private val detailRowHolders = mutableListOf<DetailRowHolder>()
+    private var renderedCategory: Category? = null
+    private var suppressNavFocusChange: Boolean = false
     private var lastFocusedDetailIndex: Int = -1
 
     init {
@@ -120,7 +131,17 @@ class SettingsController(
     fun refreshIfVisible() {
         if (!isVisible()) return
         updateTopBar()
-        val focusedDetailIdx = detailRowViews.indexOfFirst { it.hasFocus() }
+        val rows = buildRowsFor(selectedCategory)
+        if (renderedCategory == selectedCategory && rows.size == detailRowHolders.size) {
+            // Update every row IN PLACE — zero view destruction, zero focus loss!
+            tvPanelSub.text = "${selectedCategory.subtitle}  •  ${rows.size} ayar"
+            rows.forEachIndexed { idx, item ->
+                bindDetailRowHolder(detailRowHolders[idx], item)
+            }
+            return
+        }
+
+        val focusedDetailIdx = detailRowHolders.indexOfFirst { it.root.hasFocus() }
         val focusedNav = navViews.entries.firstOrNull { it.value.hasFocus() }?.key
         val savedScrollY = detailScroll.scrollY
 
@@ -129,11 +150,11 @@ class SettingsController(
         detailScroll.post {
             detailScroll.scrollTo(0, savedScrollY)
             when {
-                focusedDetailIdx >= 0 && focusedDetailIdx < detailRowViews.size -> {
-                    detailRowViews[focusedDetailIdx].requestFocus()
+                focusedDetailIdx >= 0 && focusedDetailIdx < detailRowHolders.size -> {
+                    detailRowHolders[focusedDetailIdx].root.requestFocus()
                 }
-                lastFocusedDetailIndex >= 0 && lastFocusedDetailIndex < detailRowViews.size && focusedNav == null -> {
-                    detailRowViews[lastFocusedDetailIndex].requestFocus()
+                lastFocusedDetailIndex >= 0 && lastFocusedDetailIndex < detailRowHolders.size && focusedNav == null -> {
+                    detailRowHolders[lastFocusedDetailIndex].root.requestFocus()
                 }
                 focusedNav != null -> {
                     navViews[focusedNav]?.requestFocus()
@@ -206,6 +227,7 @@ class SettingsController(
             row.addView(chevron)
 
             row.setOnFocusChangeListener { _, hasFocus ->
+                if (suppressNavFocusChange) return@setOnFocusChangeListener
                 if (hasFocus) {
                     iconWrap.background = makeCircleBg(Color.parseColor("#0F172A"))
                     iv.setColorFilter(Color.WHITE)
@@ -213,6 +235,7 @@ class SettingsController(
                     chevron.visibility = View.VISIBLE
                     if (selectedCategory != cat) {
                         selectedCategory = cat
+                        lastFocusedDetailIndex = -1
                         renderCategory(cat)
                     }
                     updateSidebarSelectionStyles()
@@ -226,19 +249,21 @@ class SettingsController(
                 if (cat == Category.TV_SETTINGS) {
                     callbacks.onOpenSystemAction(Settings.ACTION_SETTINGS, Settings.ACTION_SETTINGS)
                 } else {
-                    selectedCategory = cat
+                    if (selectedCategory != cat) {
+                        selectedCategory = cat
+                        renderCategory(cat)
+                    }
                     lastFocusedDetailIndex = 0
-                    renderCategory(cat)
                     detailScroll.scrollTo(0, 0)
-                    detailRowViews.firstOrNull()?.requestFocus()
+                    detailRowHolders.firstOrNull()?.root?.requestFocus()
                 }
             }
 
             row.setOnKeyListener { _, keyCode, event ->
                 if (event.action == KeyEvent.ACTION_DOWN && keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                    if (detailRowViews.isNotEmpty()) {
+                    if (detailRowHolders.isNotEmpty()) {
                         lastFocusedDetailIndex = 0
-                        detailRowViews[0].requestFocus()
+                        detailRowHolders[0].root.requestFocus()
                         return@setOnKeyListener true
                     }
                 }
@@ -271,23 +296,29 @@ class SettingsController(
     }
 
     private fun renderCategory(cat: Category) {
+        renderedCategory = cat
         tvBreadcrumb.text = "/ ${cat.title}"
         tvPanelTitle.text = cat.title
         updateSidebarSelectionStyles()
 
         val rows = buildRowsFor(cat)
         tvPanelSub.text = "${cat.subtitle}  •  ${rows.size} ayar"
-        detailList.removeAllViews()
-        detailRowViews.clear()
 
-        rows.forEachIndexed { idx, item ->
-            val rowView = createDetailRowView(idx, item)
-            detailRowViews.add(rowView)
-            detailList.addView(rowView)
+        suppressNavFocusChange = true
+        try {
+            detailList.removeAllViews()
+            detailRowHolders.clear()
+            rows.forEachIndexed { idx, item ->
+                val holder = createDetailRowHolder(idx, item)
+                detailRowHolders.add(holder)
+                detailList.addView(holder.root)
+            }
+        } finally {
+            suppressNavFocusChange = false
         }
     }
 
-    private fun createDetailRowView(index: Int, item: SettingRow): View {
+    private fun createDetailRowHolder(index: Int, item: SettingRow): DetailRowHolder {
         val row = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -313,12 +344,10 @@ class SettingsController(
         }
 
         val tvTitle = TextView(activity).apply {
-            text = item.title
             textSize = 14f
             setTextColor(Color.WHITE)
         }
         val tvDesc = TextView(activity).apply {
-            text = item.desc
             textSize = 11.5f
             setTextColor(Color.parseColor("#94A3B8"))
             setPadding(0, (2 * density).toInt(), 0, 0)
@@ -327,45 +356,23 @@ class SettingsController(
         textCol.addView(tvDesc)
         row.addView(textCol)
 
-        if (item.toggleState != null) {
-            val isOn = item.toggleState
-            val pill = TextView(activity).apply {
-                text = if (isOn) "Açık  ●" else "○  Kapalı"
-                textSize = 11.5f
-                setTextColor(if (isOn) Color.parseColor("#052E16") else Color.parseColor("#CBD5E1"))
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    cornerRadius = 16f * density
-                    setColor(if (isOn) Color.parseColor("#34D399") else Color.parseColor("#334155"))
-                }
-                val bpH = (12 * density).toInt()
-                val bpV = (5 * density).toInt()
-                setPadding(bpH, bpV, bpH, bpV)
-            }
-            row.addView(pill)
-        } else {
-            if (!item.badge.isNullOrEmpty()) {
-                val tvBadge = TextView(activity).apply {
-                    text = item.badge
-                    textSize = 11.5f
-                    setTextColor(Color.parseColor("#E2E8F0"))
-                    setBackgroundResource(R.drawable.bg_settings_badge)
-                    val bpH = (12 * density).toInt()
-                    val bpV = (5 * density).toInt()
-                    setPadding(bpH, bpV, bpH, bpV)
-                }
-                row.addView(tvBadge)
-            }
-            if (item.onClick != null) {
-                val chevron = TextView(activity).apply {
-                    text = "›"
-                    textSize = 17f
-                    setTextColor(Color.parseColor("#94A3B8"))
-                    setPadding((8 * density).toInt(), 0, 0, 0)
-                }
-                row.addView(chevron)
-            }
+        val tvBadge = TextView(activity).apply {
+            textSize = 11.5f
+            val bpH = (12 * density).toInt()
+            val bpV = (5 * density).toInt()
+            setPadding(bpH, bpV, bpH, bpV)
         }
+        val tvChevron = TextView(activity).apply {
+            text = "›"
+            textSize = 17f
+            setTextColor(Color.parseColor("#94A3B8"))
+            setPadding((8 * density).toInt(), 0, 0, 0)
+        }
+        row.addView(tvBadge)
+        row.addView(tvChevron)
+
+        val holder = DetailRowHolder(row, tvTitle, tvDesc, tvBadge, tvChevron, item.onClick)
+        bindDetailRowHolder(holder, item)
 
         row.setOnFocusChangeListener { _, hasFocus ->
             if (hasFocus) {
@@ -384,10 +391,39 @@ class SettingsController(
 
         row.setOnClickListener {
             lastFocusedDetailIndex = index
-            item.onClick?.invoke()
+            holder.onClick?.invoke()
             refreshIfVisible()
         }
-        return row
+        return holder
+    }
+
+    private fun bindDetailRowHolder(holder: DetailRowHolder, item: SettingRow) {
+        holder.onClick = item.onClick
+        holder.tvTitle.text = item.title
+        holder.tvDesc.text = item.desc
+
+        if (item.toggleState != null) {
+            val isOn = item.toggleState
+            holder.tvBadge.visibility = View.VISIBLE
+            holder.tvBadge.text = if (isOn) "Açık  ●" else "○  Kapalı"
+            holder.tvBadge.setTextColor(if (isOn) Color.parseColor("#052E16") else Color.parseColor("#CBD5E1"))
+            holder.tvBadge.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 16f * density
+                setColor(if (isOn) Color.parseColor("#34D399") else Color.parseColor("#334155"))
+            }
+            holder.tvChevron.visibility = View.GONE
+        } else {
+            if (!item.badge.isNullOrEmpty()) {
+                holder.tvBadge.visibility = View.VISIBLE
+                holder.tvBadge.text = item.badge
+                holder.tvBadge.setTextColor(Color.parseColor("#E2E8F0"))
+                holder.tvBadge.setBackgroundResource(R.drawable.bg_settings_badge)
+            } else {
+                holder.tvBadge.visibility = View.GONE
+            }
+            holder.tvChevron.visibility = if (item.onClick != null) View.VISIBLE else View.GONE
+        }
     }
 
     private fun buildRowsFor(cat: Category): List<SettingRow> = when (cat) {
