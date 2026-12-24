@@ -113,7 +113,6 @@ class MainActivity : Activity() {
     private lateinit var btnCcClose: TextView
     private lateinit var tvSetWallpaperVal: TextView
     private lateinit var tvSetCardsVal: TextView
-    private lateinit var tvSetNameVal: TextView
     private lateinit var tvSetCityVal: TextView
     private lateinit var tvSetHiddenVal: TextView
     private lateinit var tvCcNetVal: TextView
@@ -318,7 +317,6 @@ class MainActivity : Activity() {
         btnCcClose = controlCenterOverlay.findViewById(R.id.btnCcClose)
         tvSetWallpaperVal = controlCenterOverlay.findViewById(R.id.tvSetWallpaperVal)
         tvSetCardsVal = controlCenterOverlay.findViewById(R.id.tvSetCardsVal)
-        tvSetNameVal = controlCenterOverlay.findViewById(R.id.tvSetNameVal)
         tvSetCityVal = controlCenterOverlay.findViewById(R.id.tvSetCityVal)
         tvSetHiddenVal = controlCenterOverlay.findViewById(R.id.tvSetHiddenVal)
         tvCcNetVal = controlCenterOverlay.findViewById(R.id.tvCcNetVal)
@@ -482,8 +480,8 @@ class MainActivity : Activity() {
         val ids = intArrayOf(
             R.id.btnCcClose,
             R.id.settingBooster, R.id.settingSpeedTest,
-            R.id.settingWallpaper, R.id.settingInfoCards, R.id.settingUserName,
-            R.id.settingCity, R.id.settingHiddenApps,
+            R.id.settingWallpaper, R.id.settingInfoCards,
+            R.id.settingCity, R.id.settingHiddenApps, R.id.settingAllSettings,
             R.id.ccWifi, R.id.ccBluetooth, R.id.ccMemory, R.id.ccLiveTv,
             R.id.ccSound, R.id.ccDisplay, R.id.ccAmbient, R.id.ccSystemSettings,
             R.id.ccQuickTv, R.id.ccQuickWallpaper, R.id.ccQuickSettings, R.id.ccQuickSearch,
@@ -515,8 +513,9 @@ class MainActivity : Activity() {
             updateControlCenterLabels()
         }
 
-        controlCenterOverlay.findViewById<View>(R.id.settingUserName).setOnClickListener {
-            showEditNameDialog()
+        controlCenterOverlay.findViewById<View>(R.id.settingAllSettings).setOnClickListener {
+            closeControlCenter()
+            openSettingsScreen()
         }
 
         controlCenterOverlay.findViewById<View>(R.id.settingCity).setOnClickListener {
@@ -1011,25 +1010,18 @@ class MainActivity : Activity() {
 
     private fun updateControlCenterLabels() {
         val wpName = LauncherPrefs.WALLPAPER_NAMES[prefs.getWallpaperIndex()]
-        tvSetWallpaperVal.text = "$wpName  •  Değiştirmek için OK"
+        tvSetWallpaperVal.text = wpName
 
-        tvSetCardsVal.text = if (prefs.isShowCards()) {
-            "Açık (Hava Durumu, Haberler, Sistem)"
-        } else {
-            "Kapalı (Sadece Dock - Maksimum Hız)"
-        }
-
-        val name = prefs.getUserName()
-        tvSetNameVal.text = if (name.isBlank()) "(İsimsiz)" else name
+        tvSetCardsVal.text = if (prefs.isShowCards()) "Açık (3 Cam Kart)" else "Kapalı (Sadece Dock)"
 
         val city = WeatherNewsService.CITIES[prefs.getCityIndex()]
-        tvSetCityVal.text = "${city.name}  •  Değiştirmek için OK"
+        tvSetCityVal.text = city.name
 
         val hiddenCount = allApps.count { it.packageName in prefs.getHidden() }
         tvSetHiddenVal.text = if (hiddenCount == 0) {
             "Gizli uygulama yok"
         } else {
-            "$hiddenCount gizli uygulama (Göstermek için OK)"
+            "$hiddenCount gizli uygulama"
         }
     }
 
